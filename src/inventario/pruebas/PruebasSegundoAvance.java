@@ -68,9 +68,9 @@ public class PruebasSegundoAvance {
         ColaClientes cola = new ColaClientes();
         comprobar(cola.desencolar() == null, "Desencolar una cola vacía devuelve null.");
 
-        cola.encolar(new Cliente("Basico", 1));
-        cola.encolar(new Cliente("Premium", 3));
-        cola.encolar(new Cliente("Afiliado", 2));
+        cola.encolar(new Cliente("Basico", 1, "Centro"));
+        cola.encolar(new Cliente("Premium", 3, "Centro"));
+        cola.encolar(new Cliente("Afiliado", 2, "Centro"));
 
         comprobar(cola.getTamano() == 3, "La cola debe tener 3 clientes.");
         comprobar(cola.desencolar().getNombre().equals("Premium"), "Primero el de prioridad 3.");
@@ -81,11 +81,11 @@ public class PruebasSegundoAvance {
 
     private static void probarColaEmpatePorLlegada() {
         ColaClientes cola = new ColaClientes();
-        cola.encolar(new Cliente("A", 2));
-        cola.encolar(new Cliente("B", 2));
-        cola.encolar(new Cliente("C", 3));
-        cola.encolar(new Cliente("D", 3));
-        cola.encolar(new Cliente("E", 1));
+        cola.encolar(new Cliente("A", 2, "Centro"));
+        cola.encolar(new Cliente("B", 2, "Centro"));
+        cola.encolar(new Cliente("C", 3, "Centro"));
+        cola.encolar(new Cliente("D", 3, "Centro"));
+        cola.encolar(new Cliente("E", 1, "Centro"));
 
         String atencion = "";
         while (!cola.estaVacia()) {
@@ -96,7 +96,7 @@ public class PruebasSegundoAvance {
     }
 
     private static void probarClienteYFactura() {
-        Cliente cliente = new Cliente("Ana", 2);
+        Cliente cliente = new Cliente("Ana", 2, "Centro");
         cliente.agregarAlCarrito(producto("Arroz", 1000, 2));
         cliente.agregarAlCarrito(producto("Leche", 500, 3));
         cliente.agregarAlCarrito(producto("Arroz", 1000, 1)); // se suma, no se duplica
@@ -112,7 +112,7 @@ public class PruebasSegundoAvance {
 
         boolean fallo = false;
         try {
-            new Cliente("X", 4);
+            new Cliente("X", 4, "Heredia");
         } catch (IllegalArgumentException e) {
             fallo = true;
         }
@@ -120,10 +120,10 @@ public class PruebasSegundoAvance {
     }
 
     private static void probarTiendaCompra() {
-        Tienda tienda = new Tienda("Prueba");
+        Tienda tienda = new Tienda("Prueba", "Centro");
         tienda.agregarProducto(producto("Arroz", 1000, 5));
 
-        Cliente cliente = new Cliente("Luis", 3);
+        Cliente cliente = new Cliente("Luis", 3, "Centro");
 
         comprobar(!tienda.agregarAlCarrito(cliente, "Arroz", 6), "No se puede comprar más de lo disponible.");
         comprobar(!tienda.agregarAlCarrito(cliente, "Arroz", 0), "La cantidad debe ser positiva.");
@@ -132,14 +132,14 @@ public class PruebasSegundoAvance {
         comprobar(tienda.buscarProducto("Arroz").getCantidad() == 1, "Debe descontarse del inventario.");
 
         tienda.registrarCliente(cliente);
-        Cliente atendido = tienda.atenderSiguiente();
+        Cliente atendido = tienda.atenderSiguiente().getCliente();
         comprobar(atendido == cliente, "Debe atenderse al cliente registrado.");
         comprobar(Math.abs(atendido.calcularTotal() - 4000.0) < 0.001, "El total del cliente debe ser 4000.");
         comprobar(tienda.atenderSiguiente() == null, "Sin clientes, atenderSiguiente devuelve null.");
     }
 
     private static void probarTiendaModificarNombre() {
-        Tienda tienda = new Tienda("Prueba");
+        Tienda tienda = new Tienda("Prueba", "Centro");
         tienda.agregarProducto(producto("Mango", 100, 1));
         tienda.agregarProducto(producto("Zapote", 100, 1));
         tienda.agregarProducto(producto("Banano", 100, 1));
