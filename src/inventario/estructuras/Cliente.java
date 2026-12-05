@@ -3,8 +3,8 @@ package inventario.estructuras;
 /**
  * Cliente de la tienda en línea.
  *
- * Cada cliente tiene una prioridad de atención (1 = básico, 2 = afiliado,
- * 3 = premium) y un carrito, que es una {@link ListaProductos} personal con
+ * Cada cliente tiene una ubicación de entrega, una prioridad de atención
+ * (1 = básico, 2 = afiliado, 3 = premium) y un carrito, que es una {@link ListaProductos} personal con
  * los productos que desea comprar.
  */
 public class Cliente {
@@ -12,23 +12,30 @@ public class Cliente {
     public static final int PRIORIDAD_AFILIADO = 2;
     public static final int PRIORIDAD_PREMIUM = 3;
 
-    private String nombre;
-    private int prioridad;
-    private ListaProductos carrito;
+    private final String nombre;
+    private final int prioridad;
+    private final String ubicacion;
+    private final ListaProductos carrito;
 
     /**
      * @param nombre    nombre del cliente (no vacío).
      * @param prioridad entero entre 1 y 3.
-     * @throws IllegalArgumentException si el nombre es vacío o la prioridad no es válida.
+     * @param ubicacion lugar donde se entregan sus paquetes (no vacío).
+     * @throws IllegalArgumentException si el nombre o la ubicación están vacíos,
+     *         o si la prioridad no es válida.
      */
-    public Cliente(String nombre, int prioridad) {
+    public Cliente(String nombre, int prioridad, String ubicacion) {
         if (nombre == null || nombre.trim().isEmpty()) {
             throw new IllegalArgumentException("El nombre del cliente es obligatorio.");
         }
         if (prioridad < PRIORIDAD_BASICA || prioridad > PRIORIDAD_PREMIUM) {
             throw new IllegalArgumentException("La prioridad debe estar entre 1 y 3.");
         }
+        if (ubicacion == null || ubicacion.trim().isEmpty()) {
+            throw new IllegalArgumentException("La ubicación del cliente es obligatoria.");
+        }
         this.nombre = nombre.trim();
+        this.ubicacion = ubicacion.trim();
         this.prioridad = prioridad;
         this.carrito = new ListaProductos();
     }
@@ -36,6 +43,8 @@ public class Cliente {
     public String getNombre() { return nombre; }
 
     public int getPrioridad() { return prioridad; }
+
+    public String getUbicacion() { return ubicacion; }
 
     public ListaProductos getCarrito() { return carrito; }
 
@@ -83,6 +92,7 @@ public class Cliente {
 
         factura.append("\n================== FACTURA ==================\n");
         factura.append(String.format("Cliente: %s | Tipo: %s (prioridad %d)%n", nombre, getTipo(), prioridad));
+        factura.append(String.format("Entrega en: %s%n", ubicacion));
         factura.append("---------------------------------------------\n");
 
         if (carrito.estaVacia()) {

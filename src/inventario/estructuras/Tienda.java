@@ -1,22 +1,31 @@
 package inventario.estructuras;
 
 /**
- * Tienda en línea: integra el inventario ({@link ArbolProductos}) con la cola
- * de clientes en espera ({@link ColaClientes}).
+ * Tienda en línea: integra el inventario ({@link ArbolProductos}), la cola de
+ * clientes en espera ({@link ColaClientes}) y el mapa de entregas
+ * ({@link GrafoUbicaciones}).
  *
  * Al agregar un producto al carrito de un cliente, la cantidad comprada se
  * descuenta del inventario (queda reservada para ese cliente).
  */
 public class Tienda {
-    private String nombre;
-    private ArbolProductos inventario;
-    private ColaClientes colaClientes;
+    private final String nombre;
+    private final String ubicacion;
+    private final ArbolProductos inventario;
+    private final ColaClientes colaClientes;
+    private final GrafoUbicaciones mapa;
 
-    /** @param nombre nombre comercial de la tienda. */
-    public Tienda(String nombre) {
+    /**
+     * @param nombre    nombre comercial de la tienda.
+     * @param ubicacion lugar desde donde salen las entregas; se agrega al mapa.
+     */
+    public Tienda(String nombre, String ubicacion) {
         this.nombre = nombre;
         this.inventario = new ArbolProductos();
         this.colaClientes = new ColaClientes();
+        this.mapa = new GrafoUbicaciones();
+        this.mapa.agregarVertice(ubicacion);
+        this.ubicacion = ubicacion.trim();
     }
 
     public String getNombre() { return nombre; }
@@ -24,6 +33,10 @@ public class Tienda {
     public ArbolProductos getInventario() { return inventario; }
 
     public ColaClientes getColaClientes() { return colaClientes; }
+
+    public String getUbicacion() { return ubicacion; }
+
+    public GrafoUbicaciones getMapa() { return mapa; }
 
     // ---------------------------------------------------------------------
     //  Inventario
@@ -129,19 +142,38 @@ public class Tienda {
     }
 
     /**
-     * Inserta un cliente (con su carrito ya lleno) en la cola de prioridad.
+     * Inserta un cliente (con su carrito ya lleno) en la cola de prioridad y
+     * agrega automáticamente su ubicación como vértice del mapa, si no existía.
      */
     public void registrarCliente(Cliente cliente) {
         colaClientes.encolar(cliente);
+        mapa.agregarVertice(cliente.getUbicacion());
     }
 
     /**
-     * Atiende al siguiente cliente según prioridad y orden de llegada.
-     *
-     * @return el cliente atendido (su factura se obtiene con generarFactura()),
-     *         o null si no hay clientes en la cola.
+     * @return el camino más corto desde la tienda hasta el cliente, o null si
+     *         su ubicación está desconectada.
      */
-    public Cliente atenderSiguiente() {
-        return colaClientes.desencolar();
+    public Ruta calcularRutaEntrega(Cliente cliente) {
+        return mapa.calcularRutaMasCorta(ubicacion, cliente.getUbicacion());
+    }
+
+    /**
+     * Intenta atender al siguiente cliente según prioridad y orden de llegada.
+     * Solo se retira de la cola si existe un camino hasta su ubicación.
+     *
+     * @return el resultado del intento, o null si no hay clientes en la cola.
+     */
+    public Entrega atenderSiguiente() {
+        Cliente siguiente = colaClientes.verSiguiente();
+        if (siguiente == null) {
+            return null;
+        }
+
+        Ruta ruta = calcularRutaEntrega(siguiente);
+        if (ruta != null) {
+            colaClientes.desencolar();
+        }
+        return new Entrega(siguiente, ruta);
     }
 }

@@ -96,9 +96,9 @@ public class ColaClientes {
         int turno = 1;
         while (actual != null) {
             Cliente c = actual.getCliente();
-            System.out.printf("%d. %s | Tipo: %s (prioridad %d) | Productos en carrito: %s | Total: $%.2f%n",
+            System.out.printf("%d. %s | Tipo: %s (prioridad %d) | Ubicación: %s | Total: $%.2f%n",
                     turno++, c.getNombre(), c.getTipo(), c.getPrioridad(),
-                    c.getCarrito().estaVacia() ? "ninguno" : "sí",
+                    c.getUbicacion(),
                     c.calcularTotal());
             actual = actual.getSiguiente();
         }
